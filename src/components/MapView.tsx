@@ -82,6 +82,10 @@ export const MapView: React.FC<MapViewProps> = ({ sightings, onMapClick, current
               key={sighting.id} 
               position={[sighting.lat, sighting.lng]} 
               icon={getSpiderIcon(isMine)}
+              eventHandlers={{
+                mouseover: (e) => e.target.openPopup(),
+                mouseout: (e) => e.target.closePopup(),
+              }}
             >
               <Popup className="spidey-popup">
               <div className="p-1">

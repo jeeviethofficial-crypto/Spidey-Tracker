@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { X, Target } from 'lucide-react';
-import type { User } from 'firebase/auth';
 
 interface ReportSightingModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (reporter: string, city: string, note: string) => void;
   selectedLocation: { lat: number; lng: number, city?: string } | null;
-  user?: User | null;
+  user?: { displayName: string | null } | null;
 }
 
 export const ReportSightingModal: React.FC<ReportSightingModalProps> = ({ isOpen, onClose, onSubmit, selectedLocation, user }) => {

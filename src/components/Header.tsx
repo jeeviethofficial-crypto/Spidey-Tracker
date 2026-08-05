@@ -1,23 +1,14 @@
 import { Bug, LogIn, LogOut } from 'lucide-react';
-import { auth } from '../firebase';
-import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 interface HeaderProps {
   guestName?: string | null;
   onLogout?: () => void;
   onAdminClick?: () => void;
+  isAdminAuthenticated?: boolean;
+  adminName?: string | null;
 }
 
-export const Header: React.FC<HeaderProps> = ({ guestName, onLogout, onAdminClick }) => {
-
-  const handleSignIn = async () => {
-    try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-    } catch (error) {
-      console.error("Failed to sign in", error);
-    }
-  };
+export const Header: React.FC<HeaderProps> = ({ guestName, onLogout, onAdminClick, isAdminAuthenticated, adminName }) => {
 
   return (
     <header className="bg-black border-4 border-[#1a3fa0] shadow-[0_0_15px_#1a3fa0] px-6 py-2 flex items-center justify-between z-10 w-[600px] max-w-[90vw] rounded-full mx-auto">
@@ -42,10 +33,10 @@ export const Header: React.FC<HeaderProps> = ({ guestName, onLogout, onAdminClic
           SYS: <span className="text-[#e0121a] animate-pulse">ON</span>
         </div>
         
-        {guestName ? (
+        {guestName || isAdminAuthenticated ? (
           <div className="flex items-center gap-3">
-            <span className="text-sm font-pixel text-[10px] hidden md:block max-w-[100px] truncate" title={guestName}>
-              {guestName.toUpperCase()}
+            <span className="text-sm font-pixel text-[10px] hidden md:block max-w-[100px] truncate" title={guestName || adminName || 'Jeev'}>
+              {(guestName || adminName || 'Jeev').toUpperCase()}
             </span>
             <button 
               onClick={onLogout}
@@ -56,13 +47,10 @@ export const Header: React.FC<HeaderProps> = ({ guestName, onLogout, onAdminClic
             </button>
           </div>
         ) : (
-          <button 
-            onClick={handleSignIn}
-            className="flex items-center gap-2 bg-[#1a3fa0] hover:bg-[#5ea8db] text-white px-3 py-1.5 rounded border-2 border-black font-pixel text-[10px] transition-colors"
-          >
+          <div className="flex items-center gap-2 bg-[#1a3fa0] text-white px-3 py-1.5 rounded border-2 border-black font-pixel text-[10px] transition-colors opacity-50">
             <LogIn size={14} />
-            <span className="hidden md:inline">LOGIN</span>
-          </button>
+            <span className="hidden md:inline">NO ACCESS</span>
+          </div>
         )}
       </div>
     </header>

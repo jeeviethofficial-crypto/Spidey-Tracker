@@ -3,15 +3,10 @@ import { ArrowLeft, MapPin, Users, Activity, Trash2, Plus, LogOut } from 'lucide
 import type { Sighting, VisitorLog } from '../types';
 import { LocationSearch } from './LocationSearch';
 
-// Dummy analytics data
-const DUMMY_LOGS: VisitorLog[] = [
-  { id: 'l1', name: 'Anonymous', device: 'iPhone 14 Pro', ipAddress: '192.168.1.104', timestamp: new Date().toISOString() },
-  { id: 'l2', name: 'Gayan', device: 'Windows PC (Chrome)', ipAddress: '112.134.56.78', timestamp: new Date(Date.now() - 500000).toISOString() },
-  { id: 'l3', name: 'Anonymous', device: 'MacBook Air M2', ipAddress: '203.94.12.5', timestamp: new Date(Date.now() - 1500000).toISOString() },
-  { id: 'l4', name: 'Ruwan', device: 'Samsung Galaxy S23', ipAddress: '175.157.45.122', timestamp: new Date(Date.now() - 3600000).toISOString() },
-];
+// Removed DUMMY_LOGS
 
 interface AdminDashboardProps {
+  adminName: string;
   onBack: () => void;
   onLogout: () => void;
   sightings: Sighting[];
@@ -19,8 +14,9 @@ interface AdminDashboardProps {
   onRemoveAdminPin: (id: string) => void;
 }
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBack, onLogout, sightings, onAddAdminPin, onRemoveAdminPin }) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onBack, onLogout, sightings, onAddAdminPin, onRemoveAdminPin }) => {
   const adminPins = sightings.filter(s => s.isAdminPin);
+  const userSightings = sightings.filter(s => !s.isAdminPin);
   const [showAddPin, setShowAddPin] = useState(false);
   const [newPinLoc, setNewPinLoc] = useState<{lat: number, lng: number, city: string} | null>(null);
   const [newPinNote, setNewPinNote] = useState('');
@@ -39,7 +35,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBack, onLogout
         lng: newPinLoc.lng,
         city: newPinLoc.city,
         note: newPinNote,
-        reporter: 'Anonymous',
+        reporter: adminName,
         timestamp: new Date().toISOString(),
         isAdminPin: true
       });
@@ -94,38 +90,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBack, onLogout
           <div className="bg-[#1a1a1a] border border-[#333] rounded-xl overflow-hidden shadow-lg">
             <div className="bg-[#222] px-5 py-4 border-b border-[#333] flex items-center gap-2">
               <Users size={20} className="text-[#1a3fa0]" />
-              <h2 className="text-lg font-bold text-white tracking-wide">Visitor Connection Logs</h2>
+              <h2 className="text-lg font-bold text-white tracking-wide">User Sightings</h2>
             </div>
             
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-[#111] text-gray-400 text-xs uppercase tracking-wider">
-                    <th className="px-5 py-3 font-semibold">User Name</th>
-                    <th className="px-5 py-3 font-semibold">Device / Browser</th>
-                    <th className="px-5 py-3 font-semibold">IP Address</th>
+                    <th className="px-5 py-3 font-semibold">Reporter</th>
+                    <th className="px-5 py-3 font-semibold">Location</th>
+                    <th className="px-5 py-3 font-semibold">Note</th>
                     <th className="px-5 py-3 font-semibold text-right">Time</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#333]">
-                  {DUMMY_LOGS.map(log => (
-                    <tr key={log.id} className="hover:bg-[#222] transition-colors">
-                      <td className="px-5 py-4">
-                        <span className={`font-medium ${log.name === 'Anonymous' ? 'text-gray-500 italic' : 'text-gray-200'}`}>
-                          {log.name}
-                        </span>
-                      </td>
-                      <td className="px-5 py-4 text-gray-300 text-sm">{log.device}</td>
-                      <td className="px-5 py-4">
-                        <span className="font-mono text-xs bg-[#111] px-2 py-1 rounded text-[#e0121a] border border-[#e0121a]/20">
-                          {log.ipAddress}
-                        </span>
-                      </td>
-                      <td className="px-5 py-4 text-right text-gray-500 text-sm">
-                        {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {userSightings.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-5 py-8 text-center text-gray-500">
+                        No user sightings reported yet.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    userSightings.map(sighting => (
+                      <tr key={sighting.id} className="hover:bg-[#222] transition-colors">
+                        <td className="px-5 py-4">
+                          <span className={`font-medium ${sighting.reporter === 'Anonymous' ? 'text-gray-500 italic' : 'text-gray-200'}`}>
+                            {sighting.reporter}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4 text-gray-300 text-sm">{sighting.city}</td>
+                        <td className="px-5 py-4">
+                          <span className="text-gray-400 text-sm max-w-[200px] truncate block">
+                            {sighting.note}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4 text-right text-gray-500 text-sm">
+                          {new Date(sighting.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

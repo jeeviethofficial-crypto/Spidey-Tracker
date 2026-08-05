@@ -3,11 +3,12 @@ import { LogIn, Shield, Bug } from 'lucide-react';
 
 
 interface LoginPageProps {
-  onAdminLogin: () => void;
+  onAdminLogin: (name: string) => void;
   onCitizenLogin: (name: string) => void;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onAdminLogin, onCitizenLogin }) => {
+  const [adminName, setAdminName] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [adminError, setAdminError] = useState('');
   const [citizenName, setCitizenName] = useState('');
@@ -26,8 +27,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAdminLogin, onCitizenLog
 
   const handleAdminSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!adminName.trim()) {
+      setAdminError('Please enter admin username.');
+      return;
+    }
     if (adminPassword === 'spiderman2024') {
-      onAdminLogin();
+      onAdminLogin(adminName.trim());
     } else {
       setAdminError('Access Denied. Incorrect Override Code.');
     }
@@ -104,6 +109,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAdminLogin, onCitizenLog
           </h2>
           
           <form onSubmit={handleAdminSubmit} className="space-y-6">
+            <div>
+              <label className="block text-gray-400 text-sm font-bold mb-2 uppercase tracking-wider">
+                Admin Username
+              </label>
+              <input
+                type="text"
+                value={adminName}
+                onChange={(e) => {
+                  setAdminName(e.target.value);
+                  setAdminError('');
+                }}
+                className="w-full bg-[#111] text-white font-mono border-2 border-[#333] rounded-lg px-4 py-3 focus:outline-none focus:border-[#e0121a] transition-colors"
+                placeholder="e.g. Jeev"
+              />
+            </div>
+            
             <div>
               <label className="block text-gray-400 text-sm font-bold mb-2 uppercase tracking-wider">
                 Override Code
