@@ -5,11 +5,11 @@ import { MapView } from './components/MapView';
 import { ReportSightingModal } from './components/ReportSightingModal';
 import { LoginPage } from './components/LoginPage';
 import { AdminDashboard } from './components/AdminDashboard';
-import { DUMMY_SIGHTINGS } from './data';
 import type { Sighting } from './types';
 import { Bug } from 'lucide-react';
+
 function App() {
-  const [sightings, setSightings] = useState<Sighting[]>(DUMMY_SIGHTINGS);
+  const [sightings, setSightings] = useState<Sighting[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [guestName, setGuestName] = useState<string | null>(localStorage.getItem('spideyGuestName'));
   const [guestId, setGuestId] = useState<string | null>(localStorage.getItem('spideyGuestId'));
@@ -31,6 +31,7 @@ function App() {
   
   // App routing & admin state
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+  const [adminName, setAdminName] = useState<string | null>(null);
   const [showAdminDashboard, setShowAdminDashboard] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   
@@ -87,7 +88,8 @@ function App() {
   if (!guestName && !isAdminAuthenticated) {
     return (
       <LoginPage 
-        onAdminLogin={() => {
+        onAdminLogin={(name) => {
+          setAdminName(name);
           setIsAdminAuthenticated(true);
           setShowAdminDashboard(true);
         }}
@@ -99,9 +101,11 @@ function App() {
   if (showAdminDashboard) {
     return (
       <AdminDashboard 
+        adminName={adminName || 'Jeev'}
         onBack={() => setShowAdminDashboard(false)}
         onLogout={() => {
           setIsAdminAuthenticated(false);
+          setAdminName(null);
           setShowAdminDashboard(false);
         }}
         sightings={sightings}
@@ -121,8 +125,14 @@ function App() {
           <div className="pointer-events-auto">
             <Header 
               guestName={guestName} 
-              onLogout={handleGuestLogout}
-              onAdminClick={isAdminAuthenticated ? () => setShowAdminDashboard(true) : undefined} 
+              onLogout={() => {
+                handleGuestLogout();
+                setIsAdminAuthenticated(false);
+                setAdminName(null);
+              }}
+              onAdminClick={isAdminAuthenticated ? () => setShowAdminDashboard(true) : undefined}
+              isAdminAuthenticated={isAdminAuthenticated}
+              adminName={adminName}
             />
           </div>
         </div>
@@ -175,19 +185,15 @@ function App() {
            </div>
            
            <div className="w-32 h-32 rounded-full border-4 border-[#5ea8db] bg-[#0a1929] backdrop-blur shadow-[0_0_15px_#5ea8db] flex items-center justify-center overflow-hidden relative">
-             {/* Spider Web SVG */}
+             {/* Classic Radar SVG */}
              <svg className="absolute inset-0 w-full h-full opacity-60 z-0" viewBox="0 0 100 100">
-               <polygon points="50,10 80,20 90,50 80,80 50,90 20,80 10,50 20,20" fill="none" stroke="#5ea8db" strokeWidth="1" />
-               <polygon points="50,25 70,32 75,50 70,68 50,75 30,68 25,50 30,32" fill="none" stroke="#5ea8db" strokeWidth="1" />
-               <polygon points="50,40 60,45 62,50 60,55 50,60 40,55 38,50 40,45" fill="none" stroke="#5ea8db" strokeWidth="1" />
-               <line x1="50" y1="50" x2="50" y2="0" stroke="#5ea8db" strokeWidth="1" />
-               <line x1="50" y1="50" x2="100" y2="50" stroke="#5ea8db" strokeWidth="1" />
-               <line x1="50" y1="50" x2="50" y2="100" stroke="#5ea8db" strokeWidth="1" />
-               <line x1="50" y1="50" x2="0" y2="50" stroke="#5ea8db" strokeWidth="1" />
-               <line x1="50" y1="50" x2="15" y2="15" stroke="#5ea8db" strokeWidth="1" />
-               <line x1="50" y1="50" x2="85" y2="15" stroke="#5ea8db" strokeWidth="1" />
-               <line x1="50" y1="50" x2="85" y2="85" stroke="#5ea8db" strokeWidth="1" />
-               <line x1="50" y1="50" x2="15" y2="85" stroke="#5ea8db" strokeWidth="1" />
+               <circle cx="50" cy="50" r="15" fill="none" stroke="#5ea8db" strokeWidth="0.5" />
+               <circle cx="50" cy="50" r="30" fill="none" stroke="#5ea8db" strokeWidth="0.5" />
+               <circle cx="50" cy="50" r="45" fill="none" stroke="#5ea8db" strokeWidth="0.5" />
+               <line x1="50" y1="0" x2="50" y2="100" stroke="#5ea8db" strokeWidth="0.5" />
+               <line x1="0" y1="50" x2="100" y2="50" stroke="#5ea8db" strokeWidth="0.5" />
+               <line x1="14.6" y1="14.6" x2="85.4" y2="85.4" stroke="#5ea8db" strokeWidth="0.5" opacity="0.5" />
+               <line x1="14.6" y1="85.4" x2="85.4" y2="14.6" stroke="#5ea8db" strokeWidth="0.5" opacity="0.5" />
              </svg>
              
              {/* Radar Blips */}
@@ -214,7 +220,7 @@ function App() {
         }}
         onSubmit={handleAddSighting}
         selectedLocation={selectedLocation}
-        user={guestName ? { displayName: guestName } as any : null}
+        user={guestName ? { displayName: guestName } as any : (isAdminAuthenticated ? { displayName: adminName || 'Jeev' } as any : null)}
       />
     </div>
   );
