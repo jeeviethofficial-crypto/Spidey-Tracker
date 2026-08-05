@@ -1,17 +1,50 @@
 import React, { useState } from 'react';
 import { X, Target } from 'lucide-react';
+import type { User } from 'firebase/auth';
 
 interface ReportSightingModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (reporter: string, city: string, note: string) => void;
-  selectedLocation: { lat: number; lng: number } | null;
+  selectedLocation: { lat: number; lng: number, city?: string } | null;
+  user?: User | null;
 }
 
-export const ReportSightingModal: React.FC<ReportSightingModalProps> = ({ isOpen, onClose, onSubmit, selectedLocation }) => {
+export const ReportSightingModal: React.FC<ReportSightingModalProps> = ({ isOpen, onClose, onSubmit, selectedLocation, user }) => {
   const [reporter, setReporter] = useState('');
   const [city, setCity] = useState('');
   const [note, setNote] = useState('');
+
+  const [isGeocoding, setIsGeocoding] = useState(false);
+
+  React.useEffect(() => {
+    if (selectedLocation?.city) {
+      setCity(selectedLocation.city);
+    } else if (selectedLocation && isOpen) {
+      setCity('');
+      setIsGeocoding(true);
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${selectedLocation.lat}&lon=${selectedLocation.lng}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.address) {
+            const area = data.address.city || data.address.town || data.address.village || data.address.suburb || data.address.county || 'Unknown Area';
+            setCity(area);
+          }
+        })
+        .catch(err => {
+          console.error("Geocoding failed", err);
+        })
+        .finally(() => setIsGeocoding(false));
+    } else {
+      setCity('');
+    }
+  }, [selectedLocation, isOpen]);
+
+  React.useEffect(() => {
+    if (user && user.displayName) {
+      setReporter(user.displayName);
+    }
+  }, [user]);
 
   if (!isOpen) return null;
 
@@ -49,6 +82,10 @@ export const ReportSightingModal: React.FC<ReportSightingModalProps> = ({ isOpen
                 Close and select on map
               </button>
             </div>
+          ) : !user ? (
+            <div className="bg-[#1a1a1a] p-6 rounded border border-[#333] text-center space-y-4">
+              <p className="text-gray-300 font-semibold">You must be logged in to report a sighting.</p>
+            </div>
           ) : (
             <>
               <div>
@@ -57,9 +94,8 @@ export const ReportSightingModal: React.FC<ReportSightingModalProps> = ({ isOpen
                   type="text"
                   required
                   value={reporter}
-                  onChange={(e) => setReporter(e.target.value)}
-                  className="w-full bg-[#1a1a1a] text-white border border-[#333] rounded px-3 py-2 focus:outline-none focus:border-[#1a3fa0]"
-                  placeholder="Peter P."
+                  disabled
+                  className="w-full bg-[#111] text-gray-400 border border-[#333] rounded px-3 py-2 cursor-not-allowed"
                 />
               </div>
               <div>
@@ -70,7 +106,8 @@ export const ReportSightingModal: React.FC<ReportSightingModalProps> = ({ isOpen
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full bg-[#1a1a1a] text-white border border-[#333] rounded px-3 py-2 focus:outline-none focus:border-[#1a3fa0]"
-                  placeholder="e.g. Colombo 03"
+                  placeholder={isGeocoding ? "Locating area..." : "e.g. Colombo 03"}
+                  disabled={isGeocoding}
                 />
               </div>
               <div>

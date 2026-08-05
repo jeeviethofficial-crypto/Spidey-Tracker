@@ -1,23 +1,69 @@
-import { Bug } from 'lucide-react';
+import { Bug, LogIn, LogOut } from 'lucide-react';
+import { auth } from '../firebase';
+import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  guestName?: string | null;
+  onLogout?: () => void;
+  onAdminClick?: () => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({ guestName, onLogout, onAdminClick }) => {
+
+  const handleSignIn = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      console.error("Failed to sign in", error);
+    }
+  };
+
   return (
-    <header className="bg-black/90 border-b-4 border-[#e0121a] p-4 flex flex-col md:flex-row items-center justify-between sticky top-0 z-50 backdrop-blur-sm">
-      <div className="flex items-center gap-3">
-        <div className="bg-[#e0121a] p-2 rounded-full shadow-[0_0_15px_rgba(224,18,26,0.5)]">
-          <Bug size={32} className="text-white" />
-        </div>
-        <div>
-          <h1 className="font-bangers text-4xl text-white tracking-wider m-0 uppercase drop-shadow-md">
-            Spidey Tracker
-          </h1>
-          <p className="text-[#1a3fa0] font-semibold text-sm uppercase tracking-widest mt-[-4px]">
-            Sri Lanka's Neighborhood Watch
-          </p>
-        </div>
+    <header className="bg-black border-4 border-[#1a3fa0] shadow-[0_0_15px_#1a3fa0] px-6 py-2 flex items-center justify-between z-10 w-[600px] max-w-[90vw] rounded-full mx-auto">
+      <div className="flex items-center gap-2">
+        <Bug size={24} className="text-[#e0121a]" />
+        <h1 className="text-xl md:text-2xl font-pixel text-white tracking-widest pixel-text-shadow mt-1">
+          <span className="text-white">SPIDEY</span><span className="text-[#e0121a]">TRACKER</span>
+        </h1>
       </div>
-      <div className="mt-4 md:mt-0 px-4 py-2 bg-[#1a1a1a] rounded border border-[#333] text-gray-300 font-mono text-sm hidden md:block">
-        STATUS: <span className="text-[#e0121a] font-bold animate-pulse">ACTIVE</span>
+      
+      <div className="flex items-center gap-4">
+        {onAdminClick && (
+          <button 
+            onClick={onAdminClick}
+            className="p-2 bg-red-900/40 hover:bg-red-900/80 rounded border-2 border-red-500/50 text-red-200 font-pixel text-[10px] hidden md:block transition-colors"
+            title="Admin Panel"
+          >
+            SYS
+          </button>
+        )}
+        <div className="px-3 py-1 bg-[#1a1a1a] rounded border-2 border-[#333] text-gray-300 font-pixel text-[10px] hidden md:block">
+          SYS: <span className="text-[#e0121a] animate-pulse">ON</span>
+        </div>
+        
+        {guestName ? (
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-pixel text-[10px] hidden md:block max-w-[100px] truncate" title={guestName}>
+              {guestName.toUpperCase()}
+            </span>
+            <button 
+              onClick={onLogout}
+              className="p-2 bg-[#222] border-2 border-[#333] hover:bg-[#333] hover:text-[#e0121a] rounded-full transition-colors"
+              title="Sign Out"
+            >
+              <LogOut size={16} />
+            </button>
+          </div>
+        ) : (
+          <button 
+            onClick={handleSignIn}
+            className="flex items-center gap-2 bg-[#1a3fa0] hover:bg-[#5ea8db] text-white px-3 py-1.5 rounded border-2 border-black font-pixel text-[10px] transition-colors"
+          >
+            <LogIn size={14} />
+            <span className="hidden md:inline">LOGIN</span>
+          </button>
+        )}
       </div>
     </header>
   );
