@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { MapView } from './components/MapView';
@@ -8,10 +8,6 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { DUMMY_SIGHTINGS } from './data';
 import type { Sighting } from './types';
 import { Bug } from 'lucide-react';
-import { auth } from './firebase';
-import { onAuthStateChanged } from 'firebase/auth';
-import type { User } from 'firebase/auth';
-
 function App() {
   const [sightings, setSightings] = useState<Sighting[]>(DUMMY_SIGHTINGS);
   const [searchTerm, setSearchTerm] = useState('');
@@ -218,7 +214,7 @@ function App() {
         }}
         onSubmit={handleAddSighting}
         selectedLocation={selectedLocation}
-        guestName={guestName}
+        user={guestName ? { displayName: guestName } as any : null}
       />
     </div>
   );

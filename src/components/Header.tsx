@@ -1,7 +1,6 @@
 import { Bug, LogIn, LogOut } from 'lucide-react';
-import type { User } from 'firebase/auth';
 import { auth } from '../firebase';
-import { signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
+import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 interface HeaderProps {
   guestName?: string | null;

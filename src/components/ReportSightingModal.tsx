@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Target, LogIn } from 'lucide-react';
+import { X, Target } from 'lucide-react';
 import type { User } from 'firebase/auth';
 
 interface ReportSightingModalProps {
