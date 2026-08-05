@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, MapPin, Users, Activity, Trash2, Plus } from 'lucide-react';
+import { ArrowLeft, MapPin, Users, Activity, Trash2, Plus, LogOut } from 'lucide-react';
 import type { Sighting, VisitorLog } from '../types';
 import { LocationSearch } from './LocationSearch';
 
@@ -13,12 +13,13 @@ const DUMMY_LOGS: VisitorLog[] = [
 
 interface AdminDashboardProps {
   onBack: () => void;
+  onLogout: () => void;
   sightings: Sighting[];
   onAddAdminPin: (sighting: Sighting) => void;
   onRemoveAdminPin: (id: string) => void;
 }
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBack, sightings, onAddAdminPin, onRemoveAdminPin }) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBack, onLogout, sightings, onAddAdminPin, onRemoveAdminPin }) => {
   const adminPins = sightings.filter(s => s.isAdminPin);
   const [showAddPin, setShowAddPin] = useState(false);
   const [newPinLoc, setNewPinLoc] = useState<{lat: number, lng: number, city: string} | null>(null);
@@ -66,7 +67,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBack, sighting
           </div>
         </div>
         
-        <div className="flex gap-4">
+        <div className="flex gap-4 items-center">
           <div className="bg-[#222] px-4 py-2 rounded border border-[#333] flex items-center gap-3">
             <Activity size={18} className="text-green-500 animate-pulse" />
             <div>
@@ -74,6 +75,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBack, sighting
               <p className="text-white font-bold text-sm">4 Active</p>
             </div>
           </div>
+          
+          <button 
+            onClick={onLogout}
+            className="flex items-center gap-2 px-4 py-2 bg-[#e0121a]/20 hover:bg-[#e0121a]/40 text-[#e0121a] rounded border border-[#e0121a]/50 transition-colors font-bold text-sm"
+          >
+            <LogOut size={16} />
+            <span className="hidden sm:inline">Logout</span>
+          </button>
         </div>
       </header>
 

@@ -8,6 +8,7 @@ import { Bug } from 'lucide-react';
 interface MapViewProps {
   sightings: Sighting[];
   onMapClick: (lat: number, lng: number) => void;
+  currentUserUid?: string;
 }
 
 // Custom hook to handle map clicks
@@ -21,25 +22,23 @@ const MapClickHandler: React.FC<{ onMapClick: (lat: number, lng: number) => void
 };
 
 // Create a custom Leaflet icon using Lucide's Spider
-const createSpiderIcon = () => {
+const getSpiderIcon = (isMine: boolean) => {
   const iconHtml = renderToString(
-    <div className="w-8 h-8 bg-black border-2 border-[#e0121a] rounded-full flex items-center justify-center text-[#e0121a] shadow-[0_0_10px_rgba(224,18,26,0.8)] hover:bg-[#e0121a] hover:text-white transition-colors duration-300">
-      <Bug size={20} />
+    <div className={`w-10 h-10 bg-black/80 backdrop-blur border-[3px] rounded-full flex items-center justify-center text-[#ff2a2a] hover:bg-[#ff2a2a] hover:text-white transition-colors duration-300 ${isMine ? 'border-white animate-pulse shadow-[0_0_30px_rgba(255,255,255,1)]' : 'border-[#ff2a2a] shadow-[0_0_20px_rgba(255,42,42,1)]'}`}>
+      <Bug size={24} />
     </div>
   );
 
   return L.divIcon({
     html: iconHtml,
     className: 'custom-spider-marker',
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    popupAnchor: [0, -16],
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+    popupAnchor: [0, -20],
   });
 };
 
-const spiderIcon = createSpiderIcon();
-
-export const MapView: React.FC<MapViewProps> = ({ sightings, onMapClick }) => {
+export const MapView: React.FC<MapViewProps> = ({ sightings, onMapClick, currentUserUid }) => {
   // Center of Sri Lanka
   const center: [number, number] = [7.8731, 80.7718];
 
@@ -50,7 +49,7 @@ export const MapView: React.FC<MapViewProps> = ({ sightings, onMapClick }) => {
   ];
 
   return (
-    <div className="flex-1 h-[50vh] md:h-auto relative z-0 animate-in fade-in duration-1000">
+    <div className="w-full h-full relative z-0 animate-in fade-in duration-1000">
       <MapContainer 
         center={center} 
         zoom={8}
@@ -64,10 +63,11 @@ export const MapView: React.FC<MapViewProps> = ({ sightings, onMapClick }) => {
       >
         <ZoomControl position="bottomright" />
         
-        {/* CartoDB Dark Matter for a dark theme aesthetic */}
+        {/* Custom blue style using CSS filters on a light basemap */}
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          className="spidey-map-tiles"
           keepBuffer={8}
           updateWhenZooming={false}
           updateWhenIdle={true}
@@ -75,13 +75,15 @@ export const MapView: React.FC<MapViewProps> = ({ sightings, onMapClick }) => {
 
         <MapClickHandler onMapClick={onMapClick} />
 
-        {sightings.map((sighting) => (
-          <Marker 
-            key={sighting.id} 
-            position={[sighting.lat, sighting.lng]} 
-            icon={spiderIcon}
-          >
-            <Popup className="spidey-popup">
+        {sightings.map((sighting) => {
+          const isMine = !!currentUserUid && sighting.userUid === currentUserUid;
+          return (
+            <Marker 
+              key={sighting.id} 
+              position={[sighting.lat, sighting.lng]} 
+              icon={getSpiderIcon(isMine)}
+            >
+              <Popup className="spidey-popup">
               <div className="p-1">
                 <h3 className="font-bangers text-xl text-[#e0121a] m-0 mb-1">{sighting.city}</h3>
                 <p className="text-sm m-0 mb-2 italic">"{sighting.note}"</p>
@@ -91,7 +93,7 @@ export const MapView: React.FC<MapViewProps> = ({ sightings, onMapClick }) => {
               </div>
             </Popup>
           </Marker>
-        ))}
+        )})}
       </MapContainer>
     </div>
   );

@@ -5,6 +5,7 @@
   --color-spidey-red: #e0121a;
   --color-spidey-blue: #1a3fa0;
   --font-bangers: "Bangers", system-ui, sans-serif;
+  --font-pixel: "Press Start 2P", system-ui, monospace;
 }
 
 @layer base {
@@ -44,4 +45,60 @@
   background-color: #1a1a1a !important;
   color: #fff !important;
   border: 1px solid #333;
+}
+
+/* Retro Pixel Borders */
+.pixel-border-blue {
+  box-shadow: 
+    inset 0 0 0 4px #5ea8db,
+    inset 4px 4px 0 0 #b3dcf5,
+    inset -4px -4px 0 0 #286fa3,
+    0 0 0 4px #1a1a1a,
+    4px 4px 0 0px #000,
+    8px 8px 15px rgba(0,0,0,0.5);
+  background-color: #4a8abf;
+  border-radius: 12px;
+}
+
+.pixel-border-red {
+  box-shadow: 
+    inset 0 0 0 4px #e0121a,
+    inset 4px 4px 0 0 #ff6b70,
+    inset -4px -4px 0 0 #8a080f,
+    0 0 0 4px #000;
+  background-color: #b50e14;
+}
+
+.pixel-text-shadow {
+  text-shadow: 2px 2px 0px #000;
+}
+
+@keyframes radar-sweep {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.radar-sweep {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50%;
+  height: 50%;
+  background: conic-gradient(from 0deg, transparent 70%, rgba(94, 168, 219, 0.8) 100%);
+  transform-origin: 0% 0%;
+  animation: radar-sweep 2s linear infinite;
+  border-radius: 0 100% 0 0;
+  z-index: 10;
+}
+
+.spidey-map-tiles {
+  filter: sepia(100%) hue-rotate(180deg) saturate(300%) brightness(90%) contrast(110%);
+}
+
+.map-grid-overlay {
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100px 100px;
+  pointer-events: none;
 }
